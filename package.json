@@ -1,0 +1,13 @@
+{
+  "name": "inventory-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kitchen stock and food cost, a plain web app",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "stamp": "node tools/stamp.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-fixes.mjs"
+  }
+}
