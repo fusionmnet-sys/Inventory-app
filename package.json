@@ -6,8 +6,9 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
+    "hub": "node server/hub.mjs",
     "stamp": "node tools/stamp.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "test:e2e": "node tests/e2e.mjs && node tests/e2e-fixes.mjs && node tests/e2e-v2.mjs"
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-fixes.mjs && node tests/e2e-v2.mjs && node tests/e2e-dashboard.mjs"
   }
 }

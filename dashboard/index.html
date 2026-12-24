@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Line dashboard</title>
+<meta name="description" content="See what is left on the line and in storage, live.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../v2/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="dashboard.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>Line dashboard</h1><p id="signal" role="status">Connecting…</p></div>
+  <button id="add" class="btn" type="button">Add item</button>
+</header>
+<p id="notice" role="alert" hidden></p>
+<main>
+  <section id="todo" aria-labelledby="todo-h"><h2 id="todo-h">To do now</h2><ul id="tasks"></ul></section>
+  <section aria-labelledby="line-h"><h2 id="line-h">On the line</h2>
+    <div id="line"></div>
+    <div id="blank" hidden><h3>Nothing on the line yet</h3><p>Add each food, then pick the scale under its pan and the one under its storage bin.</p><p><a href="?demo">See a working sample</a></p></div>
+  </section>
+  <section aria-labelledby="log-h"><h2 id="log-h">What happened</h2><ul id="log"></ul></section>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<dialog id="sheet" aria-labelledby="sheet-h">
+  <form id="form" method="dialog" novalidate>
+    <h2 id="sheet-h">Add item</h2>
+    <div class="row">
+      <label class="wide">Name<input id="f-name" maxlength="60" autocomplete="off"></label>
+      <label>Counted in<select id="f-unit"></select></label>
+      <label>Color<input id="f-color" type="color"></label>
+      <label id="each-row">Grams in one<input id="f-each" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <fieldset id="front"><legend>Pan on the line</legend></fieldset>
+    <fieldset id="back"><legend>Bin in storage</legend></fieldset>
+    <datalist id="free"></datalist>
+    <p id="form-error" role="alert"></p>
+    <div class="foot"><button id="remove" type="button" class="btn danger">Remove</button><span></span><button id="cancel" type="button" class="btn quiet">Cancel</button><button id="save" type="submit" class="btn">Save</button></div>
+  </form>
+</dialog>
+</body>
+</html>
