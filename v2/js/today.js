@@ -4,6 +4,7 @@ import { pct } from './cost.js';
 import { sampleState } from './sample.js';
 import { store, h, top, section, empty, btn, icon, now, money, plural, dayWord, deadline, cap, DAYS, amount, nav, toast, did, num } from './ui.js';
 import { receiveSheet } from './orders.js';
+import { needsRefill } from './line.js';
 import { wasteSheet } from './stock.js';
 import { salesSheet } from './menu.js';
 
@@ -22,7 +23,10 @@ export function todayScreen() {
 
   const plans = allPlans(s, t); const guide = orderGuide(s, plans, t); const bad = emergencies(plans); const days = week(s, plans, guide, t);
   const due = guide.filter((g) => g.next && dayOf(g.next.orderBy) === today); const trucks = s.orders.filter((o) => o.status === 'sent' && o.arrives <= today); const first = useFirst(s.ingredients, t); const moves = priceMoves(s, t).filter((m) => m.change > 0);
+  const refill = needsRefill(s); const prep = s.prep.filter((p) => !p.done);
   const list = [
+    refill.length && todo('up', 'amber', `Refill the line: ${refill.length}`, refill.map((i) => i.name).slice(0, 3).join(', '), 'Line', () => nav.go('line'), 'todo-refill'),
+    prep.length && todo('check', '', `Prep: ${plural(prep.length, 'job')}`, prep.map((p) => p.text).slice(0, 2).join(', '), 'Line', () => nav.go('line'), 'todo-prep'),
     ...bad.map((p) => todo('alert', 'red', p.status === 'out' ? `${p.ing.name} is out` : `${p.ing.name} runs out ${dayWord(p.runsOut)}`, `${p.arrival ? `Next truck: ${dayWord(p.arrival)}. ` : 'No truck set. '}Get about ${amount(p.bridge, p.ing.unit)} to cover it.`, 'Backup', () => nav.go('backup'), 'todo-gap')),
     ...trucks.map((o) => todo('orders', o.arrives < today ? 'red' : 'lime', o.arrives < today ? `${o.supplierName || 'Your order'} is late` : `${o.supplierName || 'Your order'} comes today`, o.arrives < today ? `It was due ${dayWord(o.arrives)}.` : `${plural(o.lines.length, 'thing')} to check in.`, 'Check in', () => receiveSheet(o), 'todo-truck')),
     ...due.map((g) => todo('clock', 'amber', `Order from ${g.supplier.name}`, `${cap(deadline(g.next.orderBy))}. Comes ${dayWord(g.next.arrives)}. ${names(g.items)}.`, 'Order', () => nav.go('orders'), 'todo-order')),

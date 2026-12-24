@@ -31,6 +31,7 @@ export function h(tag, props, ...kids) {
 }
 export const fill = (el, ...kids) => { el.replaceChildren(); return add(el, kids); };
 const PATHS = {
+  line: 'M3 9h18l-2 6H5zM7 15v5M17 15v5M8 9V5M16 9V5',
   today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', stock: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9', orders: 'M2 6h12v11H2zM14 10h4l4 4v3h-8zM6.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   menu: 'M6 3v7a3 3 0 0 0 6 0V3M9 3v18M18 3c-2 1-3 4-3 7s1 4 3 4v7', more: 'M4 7h16M4 12h16M4 17h16', count: 'M9 4H5v17h14V4h-4M9 2.500h6V6H9zM8.500 13.500l2.500 2.500 4.500-5',
   waste: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', sales: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6', alert: 'M12 3l10 18H2zM12 10v5M12 17.500v.5', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',

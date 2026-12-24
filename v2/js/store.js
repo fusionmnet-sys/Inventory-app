@@ -12,7 +12,7 @@ const KEEP_DAYS = 120;
 
 export const emptyState = () => ({
   app: APP, version: 2, savedAt: new Date().toISOString(), settings: { currency: '$', targetPct: 30, place: '' },
-  suppliers: [], stores: [], ingredients: [], recipes: [], orders: [], log: [],
+  suppliers: [], stores: [], ingredients: [], recipes: [], orders: [], log: [], prep: [],
 });
 
 /* ---------- checking ---------- */
@@ -39,9 +39,13 @@ function cleanIngredient(r) {
     if (!(Number.isFinite(bridgeQty) && bridgeQty > 0)) fail(`${n}: the amount it equals must be more than zero.`);
     if (getUnit(unit(bridgeUnit, n)).family === getUnit(u).family) fail(`${n}: the app already converts between these two units. Clear that part.`);
   }
+  const onHand = amount(r.onHand, `${n}: amount on hand`);
+  const lineFull = r.lineFull == null ? null : amount(r.lineFull, `${n}: full line`);
+  const lineQty = lineFull > 0 ? Math.min(onHand, amount(r.lineQty ?? 0, `${n}: on the line`)) : 0; // line food is part of what is on hand
+  const codes = [...new Set((Array.isArray(r.codes) ? r.codes : []).map((c) => text(c, 60)).filter(Boolean))].slice(0, 10);
   return {
-    id: id(r.id), name: n, unit: u, packCost: amount(r.packCost, `${n}: cost`), packQty: amount(r.packQty, `${n}: pack size`),
-    onHand: amount(r.onHand, `${n}: amount on hand`), low: amount(r.low, `${n}: low level`), bridgeQty, bridgeUnit, yieldPct, countedAt: date(r.countedAt),
+    lineFull, lineQty, codes, id: id(r.id), name: n, unit: u, packCost: amount(r.packCost, `${n}: cost`), packQty: amount(r.packQty, `${n}: pack size`),
+    onHand, low: amount(r.low, `${n}: low level`), bridgeQty, bridgeUnit, yieldPct, countedAt: date(r.countedAt),
     supplierId: idOrNull(r.supplierId), area: text(r.area, 40), perDay: r.perDay == null ? null : amount(r.perDay, `${n}: used per day`),
     useBy: day(r.useBy), shelfDays: r.shelfDays == null ? null : amount(r.shelfDays, `${n}: days it keeps`),
     priceLog: (Array.isArray(r.priceLog) ? r.priceLog : []).filter((p) => isObj(p) && date(p.at) && p.cost >= 0 && Number.isFinite(p.cost)).slice(-12).map((p) => ({ at: p.at, cost: p.cost })),
@@ -62,6 +66,7 @@ function cleanSupplier(r) {
   if (!Number.isInteger(lead) || lead > 30) fail(`${n}: days ahead must be a whole number, 0 to 30.`);
   return { id: id(r.id), name: n, phone: text(r.phone, 40), email: text(r.email, 100), deliveryDays: days, leadDays: lead, cutoff: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.cutoff) ? r.cutoff : '', minOrder: amount(r.minOrder ?? 0, `${n}: smallest order`), notes: text(r.notes, 300) };
 }
+const cleanPrep = (r) => ({ id: id(r.id), text: name(r.text, 'prep job'), done: r.done === true });
 const cleanStore = (r) => ({ id: id(r.id), name: name(r.name, 'store'), phone: text(r.phone, 40), address: text(r.address, 200), hours: text(r.hours, 100) });
 function cleanOrder(r) {
   if (!Array.isArray(r.lines)) fail('An order could not be read.');
@@ -104,6 +109,7 @@ export function validateState(o) {
       app: APP, version: 2, savedAt: date(s.savedAt), settings: cleanSettings(s.settings),
       suppliers: list(s.suppliers, cleanSupplier, 'supplier'), stores: list(s.stores, cleanStore, 'store'),
       ingredients: list(s.ingredients, cleanIngredient, 'item'), recipes: list(s.recipes, cleanRecipe, 'dish'),
+      prep: list(s.prep ?? [], cleanPrep, 'prep'),
       orders: list(s.orders, cleanOrder, 'order'), log: list(s.log, cleanEvent, 'history'),
     } };
   });
@@ -185,6 +191,19 @@ export function createStore(storage, clock = () => new Date()) {
     upsertStore: upsert('stores', {}),
     deleteIngredient: remove('ingredients'), deleteRecipe: remove('recipes'), deleteStore: remove('stores'),
     deleteSupplier: (i) => mutate((d) => { d.suppliers = d.suppliers.filter((x) => x.id !== i); d.ingredients.forEach((g) => { if (g.supplierId === i) g.supplierId = null; }); }, true),
+    setLine: (i, patch) => mutate((d) => { Object.assign(find(d.ingredients, i, 'item'), patch); }, true),
+    setPrep: (prep) => mutate((d) => { d.prep = prep; }, true),
+    /** Food used up: it leaves the line and the total together. */
+    useStock: (i, qty) => mutate((d) => {
+      const ing = find(d.ingredients, i, 'item'); if (!(qty > 0) || qty > ing.onHand) fail(`${ing.name}: not that much on hand.`);
+      ing.onHand = tidy(ing.onHand - qty); ing.lineQty = Math.max(0, tidy((ing.lineQty ?? 0) - qty)); ing.countedAt = clock().toISOString();
+      log(d, { type: 'count', ingredientId: i, after: ing.onHand, unit: ing.unit });
+    }, true),
+    /** A code belongs to one item. null forgets it. */
+    linkCode: (code, i) => mutate((d) => {
+      for (const g of d.ingredients) g.codes = (g.codes ?? []).filter((c) => c !== code);
+      if (i) find(d.ingredients, i, 'item').codes.push(code);
+    }, true),
     updateSettings: (p) => mutate((d) => { d.settings = { ...d.settings, ...p }; }),
     setCounts: (counts) => mutate((d) => {
       for (const [i, n] of Object.entries(counts)) {

@@ -1,11 +1,11 @@
 // Makes the app work with no signal. It always runs from one complete saved set of files.
 // A new VERSION makes phones fetch a new set. It is set by: npm run stamp
 const PREFIX = 'kitchen2-files-';
-const VERSION = '8d4895ed04';
+const VERSION = '566e4affc8';
 const CACHE = PREFIX + VERSION;
 const FILES = [
   './', 'index.html', 'css/app.css', 'fonts/manrope.woff2', 'manifest.webmanifest',
-  'js/check.js', 'js/app.js', 'js/main.js', 'js/ui.js', 'js/today.js', 'js/stock.js', 'js/orders.js', 'js/menu.js', 'js/more.js', 'js/scan.js',
+  'js/check.js', 'js/app.js', 'js/main.js', 'js/ui.js', 'js/today.js', 'js/stock.js', 'js/orders.js', 'js/menu.js', 'js/more.js', 'js/scan.js', 'js/line.js',
   'js/units.js', 'js/cost.js', 'js/plan.js', 'js/store.js', 'js/sample.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];

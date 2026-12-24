@@ -6,9 +6,10 @@ import { ordersScreen, backupScreen } from './orders.js';
 import { menuScreen } from './menu.js';
 import { moreScreen } from './more.js';
 import { scanScreen } from './scan.js';
+import { lineScreen } from './line.js';
 
-const screens = { today: todayScreen, stock: stockScreen, count: countScreen, orders: ordersScreen, backup: backupScreen, menu: menuScreen, more: moreScreen, scan: scanScreen };
-const tabs = [['today', 'Today'], ['stock', 'Stock'], ['orders', 'Orders'], ['menu', 'Menu'], ['more', 'More']]; const parent = { scan: 'stock', count: 'stock', backup: 'orders' };
+const screens = { today: todayScreen, stock: stockScreen, count: countScreen, orders: ordersScreen, backup: backupScreen, menu: menuScreen, more: moreScreen, scan: scanScreen, line: lineScreen };
+const tabs = [['today', 'Today'], ['stock', 'Stock'], ['line', 'Line'], ['orders', 'Orders'], ['menu', 'Menu'], ['more', 'More']]; const parent = { scan: 'stock', count: 'stock', backup: 'orders' };
 const main = document.getElementById('main'); const where = () => { const k = location.hash.slice(1); return screens[k] ? k : 'today'; }; let shown = null;
 fill(document.getElementById('tabs'), tabs.map(([k, l]) => h('a', { href: '#' + k, 'data-tab': k, testid: 'tab-' + k }, icon(k), h('span', null, l))));
 nav.draw = (keep) => {
