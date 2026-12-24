@@ -2,7 +2,7 @@
 // The app always runs from one complete saved set of files, so old and new files never mix.
 // A new VERSION makes phones fetch a new set. It is set by: npm run stamp
 const PREFIX = 'kitchen-stock-';
-const VERSION = '5afdf54e0f';
+const VERSION = 'bf9393950e';
 const CACHE = PREFIX + VERSION;
 const FILES = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest',
@@ -31,6 +31,7 @@ self.addEventListener('message', (event) => { if (event.data === 'switch') self.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  if (req.url.startsWith(self.registration.scope + 'v2/')) return; // version 2 looks after itself
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(req.mode === 'navigate' ? './' : req, { ignoreSearch: true });
