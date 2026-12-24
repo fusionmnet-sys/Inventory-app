@@ -21,7 +21,7 @@ export function stockScreen() {
   const n = (f) => plans.filter(f).length; const tabs = [['', `All ${plans.length}`], ['red', `Runs out ${n((p) => p.status === 'out' || p.status === 'gap')}`], ['order', `To order ${n((p) => p.status === 'order')}`]];
   const bar = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, tabs.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(only === k), onclick: (e) => { only = k; bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); show(); } }, l)));
   show();
-  return [top('Stock', addBtn, `${money(stockValue(s.ingredients))} on the shelf`), h('div', { class: 'tools' }, h('input', { type: 'search', testid: 'stock-search', placeholder: 'Find an item', 'aria-label': 'Find an item', value: search, oninput: (e) => { search = e.target.value; show(); } }), btn('Count', () => nav.go('count'), '', 'go-count', 'count')), bar, list];
+  return [top('Stock', addBtn, `${money(stockValue(s.ingredients))} on the shelf`), h('div', { class: 'tools' }, h('input', { type: 'search', testid: 'stock-search', placeholder: 'Find an item', 'aria-label': 'Find an item', value: search, oninput: (e) => { search = e.target.value; show(); } }), btn('Scan', () => nav.go('scan'), '', 'go-scan'), btn('Count', () => nav.go('count'), '', 'go-count', 'count')), bar, list];
 }
 function itemRow(p, s) {
   const { ing } = p; const [word, cls] = STATUS[p.status]; const sup = s.suppliers.find((x) => x.id === ing.supplierId); const c = unitCost(ing);

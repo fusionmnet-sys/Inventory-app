@@ -40,7 +40,7 @@ export function todayScreen() {
   return [head,
     h('section', { class: 'hero' }, h('h2', { testid: 'headline' }, urgent ? `${plural(urgent, 'thing')} to sort out` : 'You’re covered'), h('p', null, nextTruck ? `Next truck: ${nextTruck.supplierName || 'your order'}, ${dayWord(nextTruck.arrives)}.` : 'No truck on the way.'), strip,
       h('p', { class: 'key' }, h('span', null, icon('orders'), 'Truck'), h('span', null, icon('clock'), 'Order by'), h('span', null, icon('alert'), 'Runs out'))),
-    h('div', { class: 'quick' }, [['count', 'Count', () => nav.go('count')], ['waste', 'Waste', () => wasteSheet()], ['sales', 'Sales', () => salesSheet()], ['store', 'Backup', () => nav.go('backup')]].map(([i, l, f]) => h('button', { type: 'button', onclick: f, testid: 'quick-' + i }, icon(i), l))),
+    h('div', { class: 'quick' }, [['scan', 'Scan', () => nav.go('scan')], ['count', 'Count', () => nav.go('count')], ['waste', 'Waste', () => wasteSheet()], ['sales', 'Sales', () => salesSheet()], ['store', 'Backup', () => nav.go('backup')]].map(([i, l, f]) => h('button', { type: 'button', onclick: f, testid: 'quick-' + i }, icon(i === 'scan' ? 'plus' : i), l))),
     list.length > 0 && section('To do', null, h('ul', { class: 'list' }, list)),
     section('Last 7 days', null, h('dl', { class: 'stats' }, [['Sales', money(wk.sales), wk.sales ? null : 'Log sales to see this'], ['Food cost', pct(wk.pct), wk.partial ? 'Some dishes need a price or cost' : `Target ${num(s.settings.targetPct)}%`], ['Thrown out', money(wk.waste)], ['Bought', money(wk.bought)]].map(([k, v, n], i) => h('div', { class: i === 1 && wk.pct > s.settings.targetPct ? 'bad' : '' }, h('dt', null, k), h('dd', null, v), n && h('span', { class: 'sub' }, n)))))];
 }
