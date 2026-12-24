@@ -168,6 +168,8 @@ export function moreScreen() {
         step(h('strong', null, 'iPhone: '), 'tap Share, then “Add to Home Screen”.'),
         step(h('strong', null, 'Android: '), 'tap the ⋮ menu, then “Add to Home screen” or “Install”.')),
       h('p', { class: 'hint' }, 'It then opens like an app and works with no signal. On iPhone, the Home Screen app keeps its own data. If you already typed stock in Safari, make a backup there and bring it back here.')),
+    h('section', { class: 'card' }, h('h2', null, 'Version 2'), h('p', null, 'Truck days, run-out dates, orders and backup stores. It can copy your stock over. This version stays as it is.'),
+      h('a', { class: 'btn wide', href: 'v2/' }, 'Open version 2')),
     isEmpty(state)
       ? h('section', { class: 'card' }, h('h2', null, 'Look around'), h('p', null, 'Fill the app with a made-up kitchen to see how it works.'), sampleButton())
       : h('section', { class: 'card' }, h('h2', null, 'Start fresh'),

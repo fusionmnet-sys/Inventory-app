@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kitchen 2</title>
+<meta name="description" content="Know what runs out, when the truck comes, and what each plate costs.">
+<meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1411" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchen 2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/check.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="banner" role="alert" hidden></div>
+<main id="main"><p class="boot">Loading…</p></main>
+<noscript><p class="boot">This app needs JavaScript. Please turn it on.</p></noscript>
+<nav id="tabs" aria-label="Main"></nav>
+<dialog id="sheet" aria-label="Form"></dialog>
+<dialog id="ask" aria-label="Please confirm"></dialog>
+<div id="toast" role="status" data-testid="toast"></div>
+</body>
+</html>
