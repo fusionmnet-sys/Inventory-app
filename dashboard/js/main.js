@@ -69,7 +69,7 @@ function big(el, text) { // 1 hr 5 min: big numbers, small words
 }
 const names = (list) => (list.length > 2 ? `${list[0]}, ${list[1]} and ${list.length - 2} more` : list.join(' and '));
 function drawFigures(all, jobs) {
-  for (const [id, kinds, none] of [['k-refill', ['refill'], 'Line is stocked'], ['k-order', ['order'], 'Storage is stocked']]) {
+  for (const [id, kinds, none] of [['k-refill', ['refill'], 'Nothing to refill'], ['k-order', ['order'], 'Nothing to order']]) {
     const mine = jobs.filter((t) => kinds.includes(t.kind)).map((t) => state.items.find((i) => i.id === t.id).name); put($(id), `${mine.length}`); put($(`${id}-note`), mine.length ? names(mine) : all.length ? none : '');
   }
   const next = all.filter((r) => r.f.minsLeft != null).sort((x, y) => x.f.minsLeft - y.f.minsLeft)[0];
