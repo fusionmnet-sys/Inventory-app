@@ -37,7 +37,7 @@ test('a slow pour is one refill, and wobble is none', () => {
 });
 test('works out the time left, and keeps the speed through a refill', () => {
   let s = setup(); for (let m = 0; m <= 30; m++) s = read(s, 6000 - m * 50, 20000, T + m * MIN); // 3 kg an hour, 3.5 left
-  near(front(s, T + 30 * MIN).minsLeft, 70, 0.5);
+  near(front(s, T + 30 * MIN).minsLeft, 70, 0.5); near(front(s, T + 30 * MIN).perHour, 3);
   s = read(s, 6000, 20000, T + 31 * MIN); near(front(s, T + 31 * MIN).minsLeft, 5000 / 50, 3);
 });
 test('a silent scale says so instead of looking fine', () => {

@@ -95,8 +95,7 @@ function cleanItem(raw, old) {
     if (!(Number.isFinite(r.tare) && r.tare >= 0)) fail(`${label}: the empty container weight must be 0 or more.`);
     return { sensor, full: r.full, low: r.low, tare: r.tare };
   };
-  return { id: old?.id ?? crypto.randomUUID?.() ?? `i${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`, name, unit: raw.unit, eachG,
-    color: /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : '#6fa83a', front: spot('front', 'Line'), back: spot('back', 'Storage') };
+  return { id: old?.id ?? crypto.randomUUID?.() ?? `i${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`, name, unit: raw.unit, eachG, front: spot('front', 'Line'), back: spot('back', 'Storage') };
 }
 // A scale moved to a new job starts fresh, so its old weight is not read as a refill.
 function restart(s) { if (s) Object.assign(s, { good: s.g, base: s.g, samples: [], off: false, empty: false, rate: null }); }
@@ -131,12 +130,12 @@ export function act(state, action, now) {
 /** status: none (no scale) | wait (never heard from) | stale | off (pan lifted) | empty | low | ok */
 export function look(state, item, where, now) {
   const spot = item[where]; const s = spot.sensor && Object.hasOwn(state.sensors, spot.sensor) ? state.sensors[spot.sensor] : null;
-  if (!s) return { status: spot.sensor ? 'wait' : 'none', qty: null, pct: 0, minsLeft: null };
+  if (!s) return { status: spot.sensor ? 'wait' : 'none', qty: null, pct: 0, minsLeft: null, perHour: null };
   const grams = net(item, where, s.good); const qty = toUnits(item, grams); const pct = Math.min(100, (qty / spot.full) * 100);
   const status = now - s.at > STALE_MS ? 'stale' : s.off ? 'off' : pct <= 2 ? 'empty' : qty <= spot.low ? 'low' : 'ok';
   const rate = useRate(s, now) ?? s.rate;
   const minsLeft = ['ok', 'low'].includes(status) && rate > fullG(item, where) * 0.02 ? (grams / rate) * 60 : null;
-  return { status, qty, pct, minsLeft, at: s.at };
+  return { status, qty, pct, minsLeft, perHour: rate == null ? null : toUnits(item, rate), at: s.at };
 }
 /** Jobs for the staff, most pressing first. */
 export function tasks(state, now) {

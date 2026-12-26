@@ -3,25 +3,25 @@
 import { emptyState, ingest, act } from './model.js';
 
 const LB = 453.59237; const SPEED = 20; const PAN = 900; const BIN = 1500;
-// name, colour, unit, grams each, [line full, alert, now], [storage full, alert, now], used per hour
+// name, unit, grams each, [line full, alert, now], [storage full, alert, now], used per hour
 const ROWS = [
-  ['Romaine', '#7fb83e', 'lb', null, [6, 1.5, 4.1], [40, 12, 27], 2.6],
-  ['Spring mix', '#3f7d3a', 'lb', null, [4, 1, 0.8], [20, 6, 13], 1.9],
-  ['Cherry tomatoes', '#d8402f', 'lb', null, [5, 1.2, 3.4], [25, 8, 6.5], 1.5],
-  ['Cucumber', '#a9cf7a', 'lb', null, [5, 1.2, 2.2], [20, 5, 11], 1.7],
-  ['Grilled chicken', '#d59a4a', 'lb', null, [6, 1.5, 5.2], [30, 10, 22], 3.1],
-  ['Feta', '#efe6cf', 'lb', null, [3, 0.7, 0.5], [10, 3, 0], 0.8],
-  ['Croutons', '#b87a35', 'oz', null, [32, 8, 21], [160, 40, 118], 9],
-  ['Caesar salad bowls', '#5f9e57', 'each', 340, [16, 4, 10], [48, 12, 31], 6],
+  ['Romaine', 'lb', null, [6, 1.5, 4.1], [40, 12, 27], 2.6],
+  ['Spring mix', 'lb', null, [4, 1, 0.8], [20, 6, 13], 1.9],
+  ['Cherry tomatoes', 'lb', null, [5, 1.2, 3.4], [25, 8, 6.5], 1.5],
+  ['Cucumber', 'lb', null, [5, 1.2, 2.2], [20, 5, 11], 1.7],
+  ['Grilled chicken', 'lb', null, [6, 1.5, 5.2], [30, 10, 22], 3.1],
+  ['Feta', 'lb', null, [3, 0.7, 0.5], [10, 3, 0], 0.8],
+  ['Croutons', 'oz', null, [32, 8, 21], [160, 40, 118], 9],
+  ['Caesar salad bowls', 'each', 340, [16, 4, 10], [48, 12, 31], 6],
 ];
 
 export function createDemo(realNow = () => Date.now()) {
   const began = realNow(); let state = emptyState();
   const scale = {}; let last = began - 75 * 60_000;
-  const flow = ROWS.map(([name, color, unit, eachG, f, b, perHour], i) => {
+  const flow = ROWS.map(([name, unit, eachG, f, b, perHour], i) => {
     const per = unit === 'each' ? eachG : unit === 'oz' ? LB / 16 : LB; const ids = [`line-${i + 1}`, `store-${i + 1}`];
     const spot = (sensor, [full, low], tare) => ({ sensor, full, low, tare });
-    state = act(state, { type: 'save', item: { name, color, unit, eachG, front: spot(ids[0], f, PAN), back: spot(ids[1], b, BIN) } }, began).state;
+    state = act(state, { type: 'save', item: { name, unit, eachG, front: spot(ids[0], f, PAN), back: spot(ids[1], b, BIN) } }, began).state;
     scale[ids[0]] = PAN + (f[2] + perHour * 1.25) * per; scale[ids[1]] = BIN + b[2] * per;
     return { ids, perHour: perHour * per, full: f[0] * per };
   });

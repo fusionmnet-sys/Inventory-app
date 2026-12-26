@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Line dashboard</title>
 <meta name="description" content="See what is left on the line and in storage, live.">
@@ -13,33 +13,48 @@
 </head>
 <body>
 <header>
-  <div><h1>Line dashboard</h1><p id="signal" role="status">Connecting…</p></div>
+  <h1>Line dashboard</h1>
+  <p id="signal" role="status">Connecting…</p>
   <button id="add" class="btn" type="button">Add item</button>
 </header>
 <p id="notice" role="alert" hidden></p>
 <main>
-  <section id="todo" aria-labelledby="todo-h"><h2 id="todo-h">To do now</h2><ul id="tasks"></ul></section>
-  <section aria-labelledby="line-h"><h2 id="line-h">On the line</h2>
-    <div id="line"></div>
-    <div id="blank" hidden><h3>Nothing on the line yet</h3><p>Add each food, then pick the scale under its pan and the one under its storage bin.</p><p><a href="?demo">See a working sample</a></p></div>
+  <dl id="figures">
+    <div><dt>To refill</dt><dd id="k-refill">–</dd><dd class="note" id="k-refill-note"></dd></div>
+    <div><dt>To order</dt><dd id="k-order">–</dd><dd class="note" id="k-order-note"></dd></div>
+    <div><dt>Next to run out</dt><dd id="k-next">–</dd><dd class="note" id="k-next-note"></dd></div>
+    <div><dt>Scales reporting</dt><dd id="k-scales">–</dd><dd class="note" id="k-scales-note"></dd></div>
+  </dl>
+  <section id="todo" aria-labelledby="todo-h"><h2 id="todo-h">Actions</h2><ul id="tasks"></ul></section>
+  <section id="stock" aria-labelledby="stock-h">
+    <div class="tools"><h2 id="stock-h">Inventory</h2>
+      <div class="seg" role="group" aria-label="Show"><button type="button" id="show-all" aria-pressed="true">All</button><button type="button" id="show-alert" aria-pressed="false">Needs attention</button></div>
+      <input id="find" type="search" placeholder="Search items" aria-label="Search items" autocomplete="off">
+    </div>
+    <table id="table">
+      <thead><tr><th data-sort="name">Item</th><th data-sort="status">Status</th><th data-sort="front">On the line</th><th data-sort="left" class="n">Time left</th><th data-sort="rate" class="n">Use per hour</th><th data-sort="back">In storage</th><th><span class="off">Edit</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="none" class="none" hidden>No items match.</p>
+    <div id="blank" hidden><h3>No items yet</h3><p>Add each food, then pick the scale under its pan and the one under its storage bin.</p><p><a href="?demo">View a working sample</a></p></div>
   </section>
-  <section aria-labelledby="log-h"><h2 id="log-h">What happened</h2><ul id="log"></ul></section>
+  <section id="activity" aria-labelledby="log-h"><h2 id="log-h">Activity</h2><ul id="log"></ul></section>
 </main>
 <noscript>This page needs JavaScript.</noscript>
 <dialog id="sheet" aria-labelledby="sheet-h">
   <form id="form" method="dialog" novalidate>
     <h2 id="sheet-h">Add item</h2>
-    <div class="row">
-      <label class="wide">Name<input id="f-name" maxlength="60" autocomplete="off"></label>
-      <label>Counted in<select id="f-unit"></select></label>
-      <label>Color<input id="f-color" type="color"></label>
-      <label id="each-row">Grams in one<input id="f-each" inputmode="decimal" autocomplete="off"></label>
+    <div class="body">
+      <div class="row">
+        <label class="wide">Name<input id="f-name" maxlength="60" autocomplete="off"></label>
+        <label>Counted in<select id="f-unit"></select></label>
+        <label id="each-row">Grams in one<input id="f-each" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <fieldset id="front"><legend>On the line</legend></fieldset>
+      <fieldset id="back"><legend>In storage</legend></fieldset>
+      <datalist id="free"></datalist>
     </div>
-    <fieldset id="front"><legend>Pan on the line</legend></fieldset>
-    <fieldset id="back"><legend>Bin in storage</legend></fieldset>
-    <datalist id="free"></datalist>
-    <p id="form-error" role="alert"></p>
-    <div class="foot"><button id="remove" type="button" class="btn danger">Remove</button><span></span><button id="cancel" type="button" class="btn quiet">Cancel</button><button id="save" type="submit" class="btn">Save</button></div>
+    <div class="foot"><p id="form-error" role="alert"></p><button id="remove" type="button" class="btn danger">Remove</button><span></span><button id="cancel" type="button" class="btn quiet">Cancel</button><button id="save" type="submit" class="btn">Save</button></div>
   </form>
 </dialog>
 </body>
